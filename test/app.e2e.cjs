@@ -29,7 +29,7 @@ test('arranca con PostgreSQL y conserva las rutas de base y órdenes', { timeout
       try {
         const response = await fetch(`http://127.0.0.1:${port}/`, { signal: AbortSignal.timeout(1000) });
         assert.equal(response.status, 200);
-        assert.equal(await response.text(), 'Hello World!');
+        assert.equal((await response.json()).data, 'Hello World!');
         ready = true;
         break;
       } catch {
