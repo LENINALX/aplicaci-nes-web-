@@ -6,6 +6,12 @@ API REST para administrar clientes, vehículos y órdenes de reparación de tall
 
 Consulta la [matriz de roles y guía de verificación](docs/matriz-roles-etapa-3.md) para crear el admin inicial, probar los roles y conocer los cambios en los listados.
 
+## Documentación Swagger y formato de respuestas (etapa 3)
+
+Con la API iniciada, abre **http://localhost:3000/api/docs**. Para usar las rutas protegidas ejecuta `POST /auth/login`, copia `data.access_token`, pulsa **Authorize** y pega el token.
+
+Las respuestas exitosas llegan como `{ data, message }` (`GET /ordenes` como `{ data, meta, message }`) y todos los errores como `{ statusCode, message, error, path, timestamp }`. El detalle y el catálogo de endpoints están en [docs/errores-swagger-etapa-3.md](docs/errores-swagger-etapa-3.md).
+
 ## Etapa 1: API base y módulo de órdenes
 
 La primera etapa estableció la API del proyecto AutoBodyOps con NestJS y PostgreSQL. Su recurso principal es la orden de reparación, que permite registrar y consultar los datos de un vehículo, el cliente, el servicio solicitado, su estado, costo y fechas.
@@ -167,7 +173,7 @@ npm run migration:run
 npm run start:dev
 ```
 
-Ejecuta las migraciones antes de iniciar la API, también después de actualizar el proyecto. Por defecto escucha en `http://localhost:3000`. `GET /` responde `Hello World!`; `GET /ordenes`, `GET /clientes` y `GET /vehiculos` consultan los recursos en PostgreSQL. La API espera a conectarse antes de aceptar peticiones.
+Ejecuta las migraciones antes de iniciar la API, también después de actualizar el proyecto. Por defecto escucha en `http://localhost:3000`. `GET /` responde `{ "data": "Hello World!", "message": "OK" }`; la documentación interactiva está en `/api/docs`; `GET /ordenes`, `GET /clientes` y `GET /vehiculos` consultan los recursos en PostgreSQL. La API espera a conectarse antes de aceptar peticiones.
 
 | Variable | Uso | Ejemplo |
 | --- | --- | --- |
@@ -180,7 +186,7 @@ Ejecuta las migraciones antes de iniciar la API, también después de actualizar
 | DB_NAME | Base existente | auto_body_ops |
 | DB_SYNC | Sincronización automática de esquema (deshabilitada) | false |
 
-`ConfigModule` valida variables requeridas y puertos. `TypeOrmModule.forRootAsync` recibe la configuración mediante `ConfigService`; `autoLoadEntities` incorpora las entidades registradas por los módulos. La validación HTTP global conserva `whitelist`, `transform` y `forbidNonWhitelisted` activados.
+`ConfigModule` valida variables requeridas y puertos. `TypeOrmModule.forRootAsync` recibe la configuración mediante `ConfigService`; `autoLoadEntities` incorpora las entidades registradas por los módulos. La validación HTTP global (registrada en `CommonModule`) conserva `whitelist`, `transform` y `forbidNonWhitelisted` activados.
 
 `DB_SYNC` debe ser `false` (también es el valor predeterminado); la aplicación rechaza `true` en todos los entornos. El esquema se administra exclusivamente mediante migraciones versionadas. `npm run migration:run` aplica las pendientes; `npm run migration:show` muestra su estado y `npm run migration:revert` revierte la última aplicada. TypeORM no crea la base de datos.
 

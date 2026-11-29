@@ -74,7 +74,7 @@ test('PostgreSQL real: migraciones reversibles y JWT del login en todos los CRUD
   assert.equal((await request('POST', '/auth/register', { nombre: 'Verificación', ...credentials })).status, 201);
   const login = await request('POST', '/auth/login', credentials);
   assert.equal(login.status, 200);
-  const { access_token: token } = await login.json();
+  const { data: { access_token: token } } = await login.json();
   assert.ok(token);
   const env = {
     ...process.env,
@@ -91,12 +91,12 @@ test('PostgreSQL real: migraciones reversibles y JWT del login en todos los CRUD
     email: env.ADMIN_EMAIL, password: env.ADMIN_PASSWORD,
   });
   assert.equal(adminLogin.status, 200);
-  const { access_token: adminToken } = await adminLogin.json();
+  const { data: { access_token: adminToken } } = await adminLogin.json();
   const otherCredentials = { email: 'otra@example.com', password: 'ClavePrueba123!' };
   assert.equal((await request('POST', '/auth/register', { nombre: 'Otra cuenta', ...otherCredentials })).status, 201);
   const otherLogin = await request('POST', '/auth/login', otherCredentials);
   assert.equal(otherLogin.status, 200);
-  const { access_token: otherToken } = await otherLogin.json();
+  const { data: { access_token: otherToken } } = await otherLogin.json();
   const id = '00000000-0000-4000-8000-000000000001';
   for (const path of ['/ordenes', '/clientes', '/vehiculos']) {
     assert.equal((await request('GET', path)).status, 401);
@@ -116,13 +116,13 @@ test('PostgreSQL real: migraciones reversibles y JWT del login en todos los CRUD
   }
   const clienteResponse = await request('POST', '/clientes', { nombreCompleto: 'Ana Pérez', telefono: '+593991234567' }, token);
   assert.equal(clienteResponse.status, 201);
-  const cliente = await clienteResponse.json();
+  const { data: cliente } = await clienteResponse.json();
   const vehiculoResponse = await request('POST', '/vehiculos', { placa: 'ABC1234', marca: 'Toyota', modelo: 'Corolla', anio: 2020, clienteId: cliente.id }, token);
   assert.equal(vehiculoResponse.status, 201);
-  const vehiculo = await vehiculoResponse.json();
+  const { data: vehiculo } = await vehiculoResponse.json();
   const ordenResponse = await request('POST', '/ordenes', { placaVehiculo: 'ABC1234', marca: 'Toyota', modelo: 'Corolla', anio: 2020, nombreCliente: 'Ana Pérez', telefonoCliente: '+593991234567', tipoServicio: 'PINTURA', descripcionDanio: 'Rayón en puerta', costoEstimado: 250 }, token);
   assert.equal(ordenResponse.status, 201);
-  const orden = await ordenResponse.json();
+  const { data: orden } = await ordenResponse.json();
   const records = [['/ordenes', orden.id, { estado: 'LISTO' }], ['/vehiculos', vehiculo.id, { modelo: 'Yaris' }], ['/clientes', cliente.id, { nombreCompleto: 'Ana Actualizada' }]];
   for (const [path, id, patch] of records) {
     const target = `${path}/${id}`;
@@ -137,7 +137,7 @@ test('PostgreSQL real: migraciones reversibles y JWT del login en todos los CRUD
   for (const [path, id, patch] of records) {
     const response = await request('GET', `${path}/${id}`);
     assert.equal(response.status, 200);
-    const saved = await response.json();
+    const { data: saved } = await response.json();
     for (const [key, value] of Object.entries(patch)) assert.equal(saved[key], value);
     assert.equal((await request('DELETE', `${path}/${id}`, undefined, path === '/ordenes' ? adminToken : token)).status, 204);
   }
