@@ -2,6 +2,8 @@
 
 Usa esta estructura como borrador para el documento Word y reemplaza los campos entre corchetes con los datos del equipo.
 
+El informe Word consolidado se entrega como archivo independiente y no está versionado en este repositorio. Antes de entregar, verifica los datos de portada y agrega las capturas originales que falten.
+
 ## Portada
 
 - Institución: [nombre de la institución]
@@ -33,6 +35,6 @@ La API está desarrollada con NestJS y TypeORM, y persiste los datos en PostgreS
 
 ## Pruebas y evidencias
 
-Inserta las capturas originales guardadas en `docs/evidencias/` y añade una frase que describa qué verifica cada una. Para esta parte, muestra creación y actualización validadas de clientes y vehículos, lectura de ambas entidades, asociación válida mediante `clienteId`, consulta `GET /clientes/:id/vehiculos`, validación de datos erróneos y el rechazo del borrado de clientes que tienen vehículos.
+Inserta capturas originales guardadas en `docs/evidencias/` y añade una frase que describa qué verifica cada una. Para las pruebas E2E, ejecuta `npm run test:e2e` con `.env.test` configurado. No marques un caso como aprobado ni adjuntes capturas hasta haber ejecutado la prueba correspondiente.
 
 No declares como realizada una prueba hasta ejecutarla. Antes de entregar, completa los integrantes, añade las capturas reales y verifica que el enlace al repositorio sea accesible para el docente.

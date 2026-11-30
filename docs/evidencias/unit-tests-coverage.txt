@@ -2,11 +2,13 @@
 > auto-body-ops-api@0.0.1 test:cov
 > jest --coverage
 
-PASS src/users/users.service.spec.ts
-PASS src/auth/auth.service.spec.ts
-PASS src/vehiculos/vehiculos.service.spec.ts
-PASS src/clientes/clientes.service.spec.ts
-PASS src/ordenes/ordenes.service.spec.ts
+PASS src/common/filters/all-exceptions.filter.spec.ts (12.475 s)
+PASS src/common/interceptors/response.interceptor.spec.ts (13.294 s)
+PASS src/users/users.service.spec.ts (14.9 s)
+PASS src/auth/auth.service.spec.ts (14.969 s)
+PASS src/clientes/clientes.service.spec.ts (14.983 s)
+PASS src/vehiculos/vehiculos.service.spec.ts (15.147 s)
+PASS src/ordenes/ordenes.service.spec.ts (16.052 s)
 -----------------------|---------|----------|---------|---------|-------------------
 File                   | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s 
 -----------------------|---------|----------|---------|---------|-------------------
@@ -23,8 +25,8 @@ All files              |     100 |      100 |     100 |     100 |
   vehiculos.service.ts |     100 |      100 |     100 |     100 |                   
 -----------------------|---------|----------|---------|---------|-------------------
 
-Test Suites: 5 passed, 5 total
-Tests:       38 passed, 38 total
+Test Suites: 7 passed, 7 total
+Tests:       43 passed, 43 total
 Snapshots:   0 total
-Time:        4.665 s
+Time:        18.133 s, estimated 20 s
 Ran all test suites.

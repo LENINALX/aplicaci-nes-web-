@@ -1,0 +1,22 @@
+
+> auto-body-ops-api@0.0.1 test:e2e
+> npm run build && node --env-file=.env.test --test test/migrations.e2e.cjs
+
+
+> auto-body-ops-api@0.0.1 build
+> nest build
+
+(node:2192) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+Γ£ö E2E: migraciones, autenticaci├│n, roles y CRUD en PostgreSQL aislado (43876.9279ms)
+Γä╣ Aplicaci├│n inicial, repetici├│n sin cambios y generaci├│n sin diferencias: correctas.
+Γä╣ Reversi├│n completa y reaplicaci├│n desde dist con synchronize=false: correctas.
+Γä╣ Login real, 401 sin credenciales, POST 201, PATCH 200, DELETE 204 y persistencia tras reiniciar: correctos en ├│rdenes, clientes y veh├¡culos.
+Γä╣ tests 1
+Γä╣ suites 0
+Γä╣ pass 1
+Γä╣ fail 0
+Γä╣ cancelled 0
+Γä╣ skipped 0
+Γä╣ todo 0
+Γä╣ duration_ms 46076.4391
