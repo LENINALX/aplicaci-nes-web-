@@ -16,15 +16,17 @@ Rama de trabajo: `feature/unit-tests`.
 ```sh
 npm run test       # pruebas unitarias con Jest
 npm run test:cov   # pruebas + reporte de cobertura (carpeta coverage/)
-npm run test:integration   # pruebas anteriores con node:test (antes "npm run test")
+npm run test:integration   # pruebas de integración con node:test, además de Jest
 ```
 
 Salidas guardadas: `docs/evidencias/unit-tests-salida.txt` y `docs/evidencias/unit-tests-coverage.txt`.
 
-## Resultado
+## Resultado verificado el 29 de noviembre de 2026
 
-- 5 suites, **38 pruebas, 38 en verde**.
+- 7 suites, **43 pruebas, 43 en verde**.
 - Cobertura de los servicios: **100 %** de sentencias, ramas, funciones y líneas.
+- Las suites también prueban el filtro global de excepciones y el interceptor de respuestas.
+- La tabla siguiente resume casos de negocio; el total de 43 incluye además pruebas de los componentes comunes y de autenticación.
 
 | Archivo | % Stmts | % Branch | % Funcs | % Lines |
 |---|---|---|---|---|

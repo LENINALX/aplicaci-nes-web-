@@ -11,7 +11,7 @@
     "test:watch": "jest --watch",
     "test:cov": "jest --coverage",
     "test:integration": "npm run build && node --test test/*.test.cjs",
-    "test:e2e": "npm run build && node --test test/app.e2e.cjs",
+    "test:e2e": "npm run build && node --env-file=.env.test --test test/migrations.e2e.cjs",
     "typeorm": "typeorm-ts-node-commonjs",
     "migration:generate": "typeorm-ts-node-commonjs migration:generate -d src/data-source.ts",
     "migration:run": "typeorm-ts-node-commonjs migration:run -d src/data-source.ts",
@@ -19,7 +19,7 @@
     "migration:show": "typeorm-ts-node-commonjs migration:show -d src/data-source.ts",
     "migration:run:prod": "typeorm migration:run -d dist/data-source.js",
     "seed:admin": "ts-node src/scripts/seed-admin.ts",
-    "test:migrations": "npm run build && node --test test/migrations.e2e.cjs"
+    "test:migrations": "npm run test:e2e"
   },
   "dependencies": {
     "@nestjs/common": "^11.0.0",

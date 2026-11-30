@@ -1,73 +1,17 @@
 
 > auto-body-ops-api@0.0.1 test
-> jest --verbose
+> jest
 
-PASS src/users/users.service.spec.ts
-  UsersService
-    ✓ findByEmailWithPassword consulta el email incluyendo el passwordHash (1 ms)
-    ✓ findById busca por id (1 ms)
-    create
-      ✓ crea el usuario y no devuelve el passwordHash (16 ms)
-      ✓ lanza ConflictException si el email ya existe (8 ms)
-      ✓ lanza ConflictException si la BD rechaza el email por restricción única (registro simultáneo) (1 ms)
-      ✓ propaga cualquier otro error de la BD sin convertirlo (1 ms)
+PASS src/common/filters/all-exceptions.filter.spec.ts (14.683 s)
+PASS src/common/interceptors/response.interceptor.spec.ts (15.385 s)
+PASS src/users/users.service.spec.ts (17.284 s)
+PASS src/clientes/clientes.service.spec.ts (17.529 s)
+PASS src/vehiculos/vehiculos.service.spec.ts (17.512 s)
+PASS src/auth/auth.service.spec.ts (17.512 s)
+PASS src/ordenes/ordenes.service.spec.ts (19.138 s)
 
-PASS src/auth/auth.service.spec.ts
-  AuthService
-    register
-      ✓ guarda el hash de la contraseña, nunca la contraseña en texto plano (13 ms)
-    login
-      ✓ con credenciales válidas devuelve un access_token Bearer (1 ms)
-      ✓ lanza UnauthorizedException si la contraseña es incorrecta (9 ms)
-      ✓ lanza UnauthorizedException si el email no existe (y compara contra un hash ficticio) (12 ms)
-
-PASS src/vehiculos/vehiculos.service.spec.ts
-  VehiculosService
-    ✓ findAll incluye el cliente y ordena por placa (9 ms)
-    ✓ findOne lanza NotFoundException si el vehículo no existe (6 ms)
-    create
-      ✓ asocia el cliente y el dueño al crear (2 ms)
-      ✓ lanza NotFoundException si el cliente no existe (1 ms)
-    update
-      ✓ el dueño puede cambiar el cliente del vehículo (2 ms)
-      ✓ sin clienteId no vuelve a buscar el cliente
-      ✓ un usuario que no es dueño recibe ForbiddenException (2 ms)
-    remove
-      ✓ el dueño puede eliminar (1 ms)
-      ✓ un usuario que no es dueño no puede eliminar (1 ms)
-
-PASS src/clientes/clientes.service.spec.ts
-  ClientesService
-    ✓ findAll ordena por nombre (9 ms)
-    ✓ create guarda el cliente con su dueño (1 ms)
-    ✓ findOne lanza NotFoundException si el cliente no existe (9 ms)
-    ✓ findVehiculos devuelve los vehículos del cliente (1 ms)
-    ✓ update: el dueño puede modificar (1 ms)
-    ✓ update: un usuario que no es dueño recibe ForbiddenException (2 ms)
-    ✓ remove lanza ConflictException si el cliente tiene vehículos asociados (3 ms)
-    ✓ remove elimina el cliente sin vehículos (5 ms)
-
-PASS src/ordenes/ordenes.service.spec.ts
-  OrdenesService
-    findOne
-      ✓ devuelve la orden si existe (8 ms)
-      ✓ lanza NotFoundException si la orden no existe (6 ms)
-    create
-      ✓ asigna el dueño y genera un código OR-<año>-XXXXXXXX (2 ms)
-    update (regla de propiedad)
-      ✓ el dueño puede modificar su orden (1 ms)
-      ✓ un usuario que no es dueño recibe ForbiddenException y no se guarda nada (1 ms)
-      ✓ un administrador puede modificar órdenes de otros usuarios (1 ms)
-      ✓ lanza NotFoundException al modificar una orden inexistente
-    remove
-      ✓ el dueño puede eliminar su orden (1 ms)
-      ✓ un usuario que no es dueño no puede eliminar
-    findAll
-      ✓ aplica filtros, búsqueda, orden y paginación y calcula el meta (1 ms)
-      ✓ sin filtros ordena por createdAt DESC por defecto (1 ms)
-
-Test Suites: 5 passed, 5 total
-Tests:       38 passed, 38 total
+Test Suites: 7 passed, 7 total
+Tests:       43 passed, 43 total
 Snapshots:   0 total
-Time:        3.42 s
+Time:        20.478 s, estimated 28 s
 Ran all test suites.

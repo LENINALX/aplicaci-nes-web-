@@ -12,6 +12,8 @@ Con la API iniciada, abre **http://localhost:3000/api/docs**. Para usar las ruta
 
 Las respuestas exitosas llegan como `{ data, message }` (`GET /ordenes` como `{ data, meta, message }`) y todos los errores como `{ statusCode, message, error, path, timestamp }`. El detalle y el catálogo de endpoints están en [docs/errores-swagger-etapa-3.md](docs/errores-swagger-etapa-3.md).
 
+La etapa 3 también integra autorización por roles y propiedad, pruebas unitarias y E2E. La ejecución E2E verificada el 29 de noviembre de 2026 aprobó 1 prueba y registró 0 fallos; la salida está en `docs/evidencias/e2e-tests-salida.txt`. El informe Word se entrega por separado y no se versiona en este repositorio. Las tareas y correcciones registradas se resumen en [CHANGELOG.md](CHANGELOG.md).
+
 ## Etapa 1: API base y módulo de órdenes
 
 La primera etapa estableció la API del proyecto AutoBodyOps con NestJS y PostgreSQL. Su recurso principal es la orden de reparación, que permite registrar y consultar los datos de un vehículo, el cliente, el servicio solicitado, su estado, costo y fechas.
@@ -125,7 +127,7 @@ En la consulta filtrada observada, `meta` indicó `totalItems: 5`; con `limit=1`
 
 ## Configuración y ejecución (común a ambas etapas)
 
-- Node.js 20 o superior y npm.
+- Node.js 20.6 o superior y npm.
 - PostgreSQL 16 o 17, o Docker Desktop iniciado para usar la base de desarrollo.
 
 Ejecuta los comandos desde la carpeta que contiene `package.json`:
@@ -192,21 +194,25 @@ Ejecuta las migraciones antes de iniciar la API, también después de actualizar
 
 `.env` contiene credenciales locales y está excluido de Git. Comparte únicamente `.env.example`.
 
-## Pruebas automatizadas (etapas 1 y 2)
+## Pruebas automatizadas
 
-Se conserva NestJS 11 y CommonJS del repositorio del equipo. La configuración del apartado A se adapta a esa base sin migrar las versiones ni reemplazar el módulo de órdenes.
+Las pruebas unitarias con Jest y las pruebas de integración con `node:test` no requieren PostgreSQL:
 
 ```powershell
-npm test
+npm run test
+npm run test:integration
+npm run test:cov
 ```
 
-Compila y ejecuta las pruebas unitarias, incluida la validación de parámetros y la consulta paginada, sin necesitar PostgreSQL. Para comprobar el inicio y las rutas `/` y `/ordenes`, configura primero `.env`, aplica las migraciones y deja PostgreSQL activo:
+Las pruebas E2E usan una base temporal independiente, aplican y revierten las migraciones, y comprueban autenticación, roles, validación HTTP y CRUD con PostgreSQL real. No usan ni borran los datos de desarrollo. Requieren que el usuario PostgreSQL pueda crear y eliminar bases:
 
 ```powershell
+Copy-Item .env.test.example .env.test
+# Edita .env.test y configura DB_HOST, DB_PORT, DB_USER y DB_PASS de una instancia de pruebas.
 npm run test:e2e
 ```
 
-Esta prueba usa un puerto HTTP temporal y solo consulta órdenes. No sustituye las evidencias manuales del CRUD.
+El test genera un nombre aleatorio con prefijo `auto_body_ops_test_` y elimina exclusivamente esa base al finalizar. En `.env.test`, usa `DB_NAME=postgres` o una base administrativa cuyo nombre termine en `_test`, y un usuario con permiso `CREATEDB`. `.env.test` está excluido de Git; nunca copies credenciales de producción o de desarrollo en él. `npm run test:migrations` ejecuta la misma validación.
 
 Para ejecutar la versión compilada:
 
