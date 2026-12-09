@@ -2,6 +2,18 @@
 
 Registro de correcciones y cambios de AutoBodyOps. Las notas disponibles en el repositorio describen trabajo implementado, pero no incluyen actas ni observaciones formales del docente; por eso no se atribuyen observaciones externas que no estén documentadas.
 
+## Etapa 4
+
+### Cliente web: base, sesión y manejo de errores (integrante 1)
+
+- Se creó el cliente `web/` con React, Vite y TypeScript, React Router y un proxy de desarrollo hacia la API.
+- Se añadió un cliente HTTP centralizado (`web/src/api/http.ts`) con Fetch API. Agrega el token Bearer, desempaqueta `{ data, meta, message }` y convierte los errores en `ApiError`.
+- Se añadió `AuthContext` (Context API): login, registro, sesión conservada en `localStorage`, rol obtenido de `GET /auth/profile` y cierre automático de la sesión ante un `401`.
+- Se añadieron rutas protegidas por sesión (`RutaProtegida`) y por rol (`RutaPorRol`), un layout con menú según el rol y las pantallas de login, registro, inicio y 404.
+- Se añadió `MensajeError`, que muestra los errores 400, 401, 403, 404 y 409 de forma comprensible.
+- Se añadieron 23 pruebas con Vitest y Testing Library, y se verificó en navegador contra la API real con PostgreSQL.
+- `tsconfig.json` de la API excluye `web/` para que su compilación no incluya el cliente.
+
 ## Etapa 3
 
 ### Integración y calidad

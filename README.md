@@ -2,6 +2,19 @@
 
 API REST para administrar clientes, vehículos y órdenes de reparación de talleres de enderezada y pintura. Está construida con NestJS, PostgreSQL, TypeORM y `class-validator`.
 
+## Cliente web (etapa 4)
+
+La carpeta [`web/`](web/README.md) contiene el cliente React + Vite + TypeScript. Incluye React Router, un cliente HTTP centralizado con Fetch API y Context API para la sesión y el rol. Con la API iniciada:
+
+```powershell
+cd web
+npm ci
+Copy-Item .env.example .env
+npm run dev
+```
+
+Abre http://localhost:5173 e inicia sesión con la cuenta creada por `npm run seed:admin`. En desarrollo, el proxy de Vite reenvía `/backend/*` a la API. La estructura, las variables y la forma de consumir la API desde nuevas pantallas están en [web/README.md](web/README.md).
+
 ## Autorización de la etapa 3
 
 Consulta la [matriz de roles y guía de verificación](docs/matriz-roles-etapa-3.md) para crear el admin inicial, probar los roles y conocer los cambios en los listados.

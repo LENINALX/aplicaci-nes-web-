@@ -1,0 +1,62 @@
+/* Estilos mínimos: la etapa no evalúa diseño visual avanzado. */
+:root {
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  color: #1f2933;
+  background: #f4f6f8;
+  line-height: 1.5;
+  --primario: #1f4e79;
+  --borde: #d0d7de;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; }
+h1 { font-size: 1.5rem; margin: 0 0 1rem; }
+a { color: var(--primario); }
+
+.barra {
+  display: flex; align-items: center; gap: 1.5rem; flex-wrap: wrap;
+  padding: 0.75rem 1.5rem; background: var(--primario); color: #fff;
+}
+.marca { font-weight: 700; }
+.barra nav { display: flex; gap: 1rem; flex: 1; }
+.barra nav a { color: #dbe7f3; text-decoration: none; }
+.barra nav a.active { color: #fff; font-weight: 600; text-decoration: underline; }
+.sesion { display: flex; align-items: center; gap: 0.75rem; }
+.rol {
+  font-size: 0.75rem; padding: 0.1rem 0.5rem; border-radius: 999px;
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.contenido { max-width: 960px; margin: 0 auto; padding: 1.5rem; }
+.pantalla-centrada { min-height: 100vh; display: grid; place-items: center; padding: 1rem; }
+
+.tarjeta {
+  background: #fff; border: 1px solid var(--borde); border-radius: 8px;
+  padding: 1.5rem; margin-bottom: 1rem;
+}
+.formulario { width: 100%; max-width: 380px; display: flex; flex-direction: column; gap: 0.9rem; }
+.formulario label { display: flex; flex-direction: column; gap: 0.25rem; font-weight: 500; }
+.formulario input {
+  padding: 0.55rem 0.7rem; border: 1px solid var(--borde); border-radius: 6px; font: inherit;
+}
+.ayuda { color: #52606d; font-size: 0.9rem; margin: 0; }
+
+.boton {
+  padding: 0.55rem 1rem; border: 0; border-radius: 6px; cursor: pointer;
+  background: var(--primario); color: #fff; font: inherit; font-weight: 600;
+}
+.boton:disabled { opacity: 0.6; cursor: wait; }
+.boton-secundario { background: #fff; color: var(--primario); border: 1px solid var(--borde); }
+
+.alerta { padding: 0.75rem 1rem; border-radius: 6px; margin-bottom: 1rem; }
+.alerta p, .alerta ul { margin: 0; }
+.alerta ul { padding-left: 1.2rem; margin-top: 0.35rem; }
+.alerta .boton { margin-top: 0.5rem; }
+.alerta-titulo { font-weight: 600; }
+.alerta-error { background: #fdecea; border: 1px solid #f5c2c0; color: #8a1c1c; }
+.alerta-aviso { background: #fff7e0; border: 1px solid #f0d58a; color: #6b4e00; }
+
+.cargando { padding: 2rem; text-align: center; color: #52606d; }
+.datos { display: grid; grid-template-columns: max-content 1fr; gap: 0.35rem 1rem; margin: 0; }
+.datos dt { font-weight: 600; }
+.datos dd { margin: 0; }
