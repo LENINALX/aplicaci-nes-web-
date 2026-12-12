@@ -60,3 +60,37 @@ a { color: var(--primario); }
 .datos { display: grid; grid-template-columns: max-content 1fr; gap: 0.35rem 1rem; margin: 0; }
 .datos dt { font-weight: 600; }
 .datos dd { margin: 0; }
+
+/* Pantallas de negocio (integrante 2) */
+a.boton { display: inline-block; text-decoration: none; }
+.boton-peligro { background: #b42318; }
+.encabezado { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; margin-bottom: 1rem; }
+.encabezado h1, .encabezado h2 { margin: 0; }
+h2 { font-size: 1.2rem; }
+.acciones { display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center; margin-bottom: 1.5rem; }
+.confirmar { display: inline-flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; }
+
+.filtros { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 1rem; }
+.filtros input { flex: 1; min-width: 200px; }
+.filtros input, .filtros select, .formulario select, .formulario textarea {
+  padding: 0.55rem 0.7rem; border: 1px solid var(--borde); border-radius: 6px; font: inherit; background: #fff;
+}
+
+.tabla-contenedor { overflow-x: auto; }
+.tabla { width: 100%; border-collapse: collapse; background: #fff; border: 1px solid var(--borde); }
+.tabla th, .tabla td { padding: 0.55rem 0.7rem; text-align: left; border-bottom: 1px solid var(--borde); white-space: nowrap; }
+.tabla th { background: #eef2f6; font-size: 0.85rem; }
+.paginacion { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-top: 1rem; }
+
+.estado { font-size: 0.8rem; padding: 0.15rem 0.6rem; border-radius: 999px; background: #e4e7eb; white-space: nowrap; }
+.estado-en_diagnostico, .estado-en_reparacion { background: #fff1c2; }
+.estado-listo { background: #d3f9d8; }
+.estado-entregado { background: #d0ebff; }
+.estado-cancelado { background: #ffe3e3; }
+
+.formulario-ancho { max-width: 640px; }
+.formulario fieldset { border: 1px solid var(--borde); border-radius: 6px; display: flex; flex-direction: column; gap: 0.9rem; padding: 1rem; }
+.formulario legend { font-weight: 600; padding: 0 0.3rem; }
+.campo-invalido input, .campo-invalido select, .campo-invalido textarea { border-color: #d92d20; }
+.campo-error { color: #b42318; font-weight: 400; }
+.campo { display: flex; flex-direction: column; gap: 0.25rem; font-weight: 500; }
