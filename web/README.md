@@ -55,7 +55,13 @@ src/
     RutaProtegida.tsx  Exige sesión; si no hay, redirige a /login
     RutaPorRol.tsx     Restringe rutas por rol y muestra 403
   components/        Layout (menú y sesión), MensajeError, Cargando
-  pages/             Login, Registro, Inicio, 404 y marcadores de pantallas
+    ordenes.ts, clientes.ts, vehiculos.ts  Endpoints de cada recurso
+    formErrors.ts    Errores 400 por campo y 404 en detalles
+  types/             Orden, Cliente, Vehiculo, Paginado<T> (según Swagger)
+  hooks/useCarga.ts  Carga de datos con AbortController
+  components/        Campo, Paginacion, BotonEliminar
+  pages/             Login, Registro, Inicio, 404
+    ordenes/, clientes/, vehiculos/  Listado, detalle y formulario de cada recurso
 ```
 
 ## Cómo usar la base (para las pantallas de negocio)
@@ -76,7 +82,7 @@ await http.delete(`/ordenes/${id}`);
 - Si una petición autenticada recibe `401`, la sesión se cierra y la app vuelve a `/login` con un aviso.
 - Para saber quién está conectado, usa `const { user, hasRole } = useAuth()`. Para proteger rutas por rol, usa `<Route element={<RutaPorRol roles={['admin']} />}>`.
 
-Las rutas `/ordenes`, `/clientes` y `/vehiculos` todavía muestran un marcador (`PendientePage`). Ahí van las pantallas de listado, detalle y formularios del integrante 2.
+Las pantallas de órdenes, clientes y vehículos (integrante 2) usan módulos por recurso sobre `http`: `ordenesApi`, `clientesApi` y `vehiculosApi`. Detalle en [docs/etapa-4-integrante-2.md](../docs/etapa-4-integrante-2.md).
 
 ## Sesión y roles
 
@@ -87,10 +93,11 @@ Las rutas `/ordenes`, `/clientes` y `/vehiculos` todavía muestran un marcador (
 
 ## Pruebas
 
-`npm test` ejecuta 23 pruebas:
+`npm test` ejecuta 35 pruebas:
 
 - **Cliente HTTP:** URL base, token, desempaquetado de respuestas, paginación, `204`, errores `400` con lista, `401` con cierre de sesión, fallos de red.
 - **Mensajes de error:** textos para `401`, `403`, `404`, `409` y `500`.
 - **Flujo de sesión y rutas:** redirección a login, login correcto e incorrecto, sesión conservada al recargar, token vencido, `403` por rol, `404` y cierre de sesión.
+- **Flujos de negocio:** listado paginado, búsqueda y filtros, detalle, `404` por id inexistente o inválido, creación por user, `400` por campo, `403` al editar o eliminar algo ajeno, `409` al borrar un cliente con vehículos, listado de vehículos y cliente prellenado.
 
 Además se verificó en Chromium contra la API real con PostgreSQL: login de admin y de user, persistencia al recargar, token inválido, `400`, `401`, `403`, `404` y cierre de sesión.

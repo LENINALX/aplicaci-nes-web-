@@ -10,12 +10,14 @@ interface ItemMenu {
 }
 
 // Los listados generales son solo para admin (matriz de roles de la etapa 3).
-// El integrante 2 reemplaza las páginas pendientes por las pantallas reales.
+// El rol user ve accesos directos para registrar sus propios datos.
 const MENU: ItemMenu[] = [
   { to: '/', label: 'Inicio' },
   { to: '/ordenes', label: 'Órdenes', roles: ['admin'] },
   { to: '/clientes', label: 'Clientes', roles: ['admin'] },
   { to: '/vehiculos', label: 'Vehículos', roles: ['admin'] },
+  { to: '/ordenes/nueva', label: 'Nueva orden', roles: ['user'] },
+  { to: '/clientes/nuevo', label: 'Nuevo cliente', roles: ['user'] },
 ];
 
 /** Estructura de las páginas privadas: barra superior con menú y sesión. */
