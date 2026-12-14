@@ -12,6 +12,7 @@ export function databaseOptions(config: ConfigService): DataSourceOptions {
     username: config.getOrThrow<string>('DB_USER'),
     password: config.getOrThrow<string>('DB_PASS'),
     database: config.getOrThrow<string>('DB_NAME'),
+    ssl: config.get<boolean>('DB_SSL') ?? false,
     entities: [join(__dirname, '..', '**', '*.entity.{ts,js}')],
     migrations: [join(__dirname, '..', 'migrations', '*.{ts,js}')],
     migrationsTableName: 'typeorm_migrations',

@@ -1,0 +1,15 @@
+node_modules
+**/node_modules
+dist
+**/dist
+build
+coverage
+**/coverage
+.env
+.env.*
+!.env.example
+!.env.test.example
+.git
+.github
+.gitignore
+*.log

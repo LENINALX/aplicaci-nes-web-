@@ -4,7 +4,7 @@ Cliente web de la API AutoBodyOps (etapa 4). Usa React, Vite y TypeScript, con R
 
 ## Requisitos
 
-- Node.js 20.19 o superior y npm.
+- Node.js 22.22.2 o superior y npm.
 - La API en ejecución (por defecto en `http://localhost:3000`, ver el README principal).
 
 ## Ejecución en desarrollo
@@ -25,7 +25,9 @@ Abre **http://localhost:5173**. Para entrar como administrador, usa la cuenta cr
 | `VITE_API_URL` | URL base que usa el cliente HTTP. | `/backend` |
 | `API_PROXY_TARGET` | Destino del proxy de Vite, solo para `npm run dev`. | `http://localhost:3000` |
 
-En desarrollo, Vite reenvía `/backend/*` a la API, así que no hace falta CORS. Para producción o Docker, `VITE_API_URL` debe tener la URL completa de la API (por ejemplo `https://mi-api.onrender.com`). Además, la API debe permitir el origen del cliente en CORS (tarea del integrante 3). `VITE_API_URL` se fija al compilar con `npm run build`.
+En desarrollo, Vite reenvía `/backend/*` a la API. En Docker, Nginx reenvía esa misma ruta dentro de la red Compose. Para un cliente publicado en otro dominio, `VITE_API_URL` debe ser la URL completa de la API y el origen del cliente debe figurar en `CORS_ORIGINS` de la API. `VITE_API_URL` se fija al compilar con `npm run build`.
+
+Para Vercel, importa el repositorio con `web/` como Root Directory. `vercel.json` establece los comandos de instalación y compilación, `dist` como salida y el fallback SPA para que funcionen las rutas internas.
 
 ## Scripts
 

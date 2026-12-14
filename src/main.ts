@@ -8,6 +8,7 @@ async function bootstrap() {
 	// ValidationPipe, filtro de errores e interceptor de respuesta: ver CommonModule.
 	setupSwagger(app);
 	const config = app.get(ConfigService);
+	app.enableCors({ origin: config.getOrThrow<string[]>('CORS_ORIGINS') });
 	app.enableShutdownHooks();
 	await app.listen(config.getOrThrow<number>('PORT'));
 }

@@ -7,6 +7,11 @@ export function validateDatabaseEnvironment(env: Record<string, unknown>) {
       );
     }
   }
+  const dbSsl = env.DB_SSL ?? 'false';
+  if (dbSsl !== 'true' && dbSsl !== 'false') {
+    throw new Error('DB_SSL debe ser true o false.');
+  }
+  result.DB_SSL = dbSsl === 'true';
   for (const [key, fallback] of [
     ['PORT', 3000],
     ['DB_PORT', 5432],
@@ -29,5 +34,37 @@ export function validateEnvironment(env: Record<string, unknown>) {
   if (typeof env.JWT_SECRET !== 'string' || env.JWT_SECRET.trim().length < 32) {
     throw new Error('JWT_SECRET debe contener al menos 32 caracteres.');
   }
+  if (typeof env.CORS_ORIGINS !== 'string' || !env.CORS_ORIGINS.trim()) {
+    throw new Error('CORS_ORIGINS debe contener una lista de orígenes permitidos.');
+  }
+
+  const origins = env.CORS_ORIGINS.split(',').map((origin) => origin.trim());
+  if (origins.some((origin) => !origin)) {
+    throw new Error('CORS_ORIGINS contiene un origen vacío.');
+  }
+  result.CORS_ORIGINS = [
+    ...new Set(
+      origins.map((origin) => {
+        let parsed: URL;
+        try {
+          parsed = new URL(origin);
+        } catch {
+          throw new Error(`Origen inválido en CORS_ORIGINS: ${origin}`);
+        }
+
+        if (
+          !['http:', 'https:'].includes(parsed.protocol) ||
+          parsed.pathname !== '/' ||
+          parsed.search ||
+          parsed.hash ||
+          parsed.username ||
+          parsed.password
+        ) {
+          throw new Error(`Origen inválido en CORS_ORIGINS: ${origin}`);
+        }
+        return parsed.origin;
+      }),
+    ),
+  ];
   return result;
 }

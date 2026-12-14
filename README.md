@@ -1,5 +1,7 @@
 # AutoBodyOps API
 
+[![CI](https://github.com/LENINALX/aplicaci-nes-web-/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/LENINALX/aplicaci-nes-web-/actions/workflows/ci.yml)
+
 API REST para administrar clientes, vehículos y órdenes de reparación de talleres de enderezada y pintura. Está construida con NestJS, PostgreSQL, TypeORM y `class-validator`.
 
 ## Cliente web (etapa 4)
@@ -26,6 +28,120 @@ Con la API iniciada, abre **http://localhost:3000/api/docs**. Para usar las ruta
 Las respuestas exitosas llegan como `{ data, message }` (`GET /ordenes` como `{ data, meta, message }`) y todos los errores como `{ statusCode, message, error, path, timestamp }`. El detalle y el catálogo de endpoints están en [docs/errores-swagger-etapa-3.md](docs/errores-swagger-etapa-3.md).
 
 La etapa 3 también integra autorización por roles y propiedad, pruebas unitarias y E2E. La ejecución E2E verificada el 29 de noviembre de 2026 aprobó 1 prueba y registró 0 fallos; la salida está en `docs/evidencias/e2e-tests-salida.txt`. El informe Word se entrega por separado y no se versiona en este repositorio. Las tareas y correcciones registradas se resumen en [CHANGELOG.md](CHANGELOG.md).
+
+## Etapa 4: integración, contenedores y CI
+
+### Arquitectura
+
+```text
+Navegador → Cliente React/Vite → Nginx (/backend) → API NestJS → PostgreSQL 16
+                                  └─ /api/docs (Swagger)
+```
+
+En Docker, el cliente y la API se comunican por la red de Compose. Para despliegues separados, `VITE_API_URL` apunta a la URL pública de la API y `CORS_ORIGINS` contiene el origen exacto del cliente.
+
+### Inicio con Docker
+
+Requiere Docker Desktop con Docker Compose. Desde la raíz del repositorio:
+
+```powershell
+Copy-Item .env.example .env
+```
+
+Si `.env` ya existe, no lo sobrescribas: actualízalo. Configura `DB_PASS`, `JWT_SECRET` (mínimo 32 caracteres), `CORS_ORIGINS` y, si vas a crear el admin inicial, `ADMIN_EMAIL` y `ADMIN_PASSWORD`. Después ejecuta:
+
+```powershell
+docker compose up --build --wait
+```
+
+Abre el cliente en **http://localhost:5173** y Swagger en **http://localhost:3000/api/docs**. El servicio API espera a que PostgreSQL pase su healthcheck; luego aplica `npm run migration:run:prod` antes de iniciar NestJS. Si falla una migración, el contenedor API no inicia. Verifica el estado con:
+
+```powershell
+docker compose ps
+docker compose exec api npm run migration:show:prod
+```
+
+El cliente servido por Nginx envía `/backend/*` a la API, por lo que funciona en el mismo origen. Para probar CORS directamente contra la API, un `Origin: http://localhost:5173` permitido recibe `Access-Control-Allow-Origin`; un origen no configurado no recibe ese encabezado y el navegador bloquea la respuesta.
+
+Para crear el admin dentro del contenedor, configura `ADMIN_EMAIL` y `ADMIN_PASSWORD` en `.env` (no guardes valores reales en Git) y ejecuta:
+
+```powershell
+docker compose exec api npm run seed:admin:prod
+```
+
+El Dockerfile de la API usa una etapa de dependencias/compilación y una imagen final con dependencias de producción. La imagen del cliente compila Vite y sirve los archivos estáticos con Nginx. `.dockerignore` excluye credenciales, dependencias locales, artefactos de compilación y cobertura.
+
+### CI, variables y despliegue
+
+El workflow [`.github/workflows/ci.yml`](.github/workflows/ci.yml) corre en `push` y `pull_request`: instala Node 20 para la API y Node 22.22.2 para el cliente, compila y prueba API (Jest, integración y E2E contra PostgreSQL 16), prueba y compila el cliente, y construye ambas imágenes Docker. El job E2E genera `.env.test` con credenciales efímeras del servicio PostgreSQL; no usa ni versiona credenciales de producción.
+
+Variables principales:
+
+| Variable | Uso |
+| --- | --- |
+| `JWT_SECRET` | Secreto de firma JWT, mínimo 32 caracteres; mantenerlo privado. |
+| `CORS_ORIGINS` | Orígenes HTTP/HTTPS permitidos separados por comas, sin rutas. |
+| `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASS`, `DB_NAME` | Conexión a PostgreSQL; en Compose el host es `postgres`. |
+| `DB_SSL` | Habilita TLS para PostgreSQL administrado que lo requiera (`true`/`false`). |
+| `API_PORT` | Puerto local publicado por Compose para la API; el puerto interno permanece en 3000. |
+| `DB_SYNC` | Debe permanecer en `false`; el esquema se actualiza mediante migraciones. |
+| `VITE_API_URL` | URL base compilada en el cliente; `/backend` en Docker o URL HTTPS de la API si se alojan por separado. |
+
+#### Paso a paso gratuito propuesto: Render + Neon + Vercel
+
+Render ofrece un servicio web Docker gratuito con 512 MB y puede suspenderlo tras 15 minutos sin tráfico; el primer acceso puede tardar en despertar. No uses Render Postgres Free para una base que debas conservar: actualmente vence a los 30 días. Para el proyecto de demostración se propone **Neon Free** como PostgreSQL externo y **Vercel Hobby** para el cliente. Neon Free incluye 1 GB de almacenamiento y 100 CU-horas por proyecto; Vercel Hobby cuesta $0. Verifica los [planes vigentes de Neon](https://neon.com/pricing), [Vercel](https://vercel.com/pricing) y las [limitaciones de Render Free](https://render.com/docs/free) antes de publicar. Esta combinación es para pruebas/demostración, no para producción crítica.
+
+Antes de crear los servicios, confirma que los cambios estén en una rama accesible desde GitHub y que CI termine en verde. No se han publicado estos cambios desde esta sesión.
+
+1. **Crear PostgreSQL en Neon.** Crea un proyecto y una base, elige una región cercana a Render y abre **Connect**. Copia el host, puerto, nombre de base, usuario y contraseña. Usa el endpoint pooled que ofrece Neon; requiere TLS. Neon documenta los valores en [Connect from any app](https://neon.com/docs/connect/connect-from-any-app).
+2. **Crear la API en Render.** Conecta el repositorio en Render, crea un **Web Service**, selecciona la rama publicada y el runtime **Docker**. Usa la raíz del repositorio como contexto y `Dockerfile` como Dockerfile; deja que la imagen use su `CMD`. Configura health check path `/`. Render explica los campos en su [guía de Docker](https://render.com/docs/docker).
+3. **Configurar las variables secretas de la API en Render.** Agrega `NODE_ENV=production`, `DB_HOST`, `DB_PORT=5432`, `DB_USER`, `DB_PASS`, `DB_NAME`, `DB_SSL=true`, `DB_SYNC=false`, `JWT_SECRET` (secreto aleatorio de al menos 32 caracteres) y `CORS_ORIGINS`. No establezcas `PORT`: Render lo proporciona. Al inicio el contenedor ejecuta las migraciones; consulta los logs del deploy y abre `https://<api-render>.onrender.com/api/docs`.
+4. **Publicar el cliente en Vercel.** Importa el mismo repositorio, selecciona `web` como **Root Directory**, usa el preset Vite y crea `VITE_API_URL=https://<api-render>.onrender.com` para Production. [`web/vercel.json`](web/vercel.json) fija `npm ci`, `npm run build`, `dist` y la reescritura SPA para rutas internas. Despliega y copia el dominio `https://<proyecto>.vercel.app`.
+5. **Habilitar el origen final.** Vuelve a Render y cambia `CORS_ORIGINS` al origen exacto de Vercel, sin barra final ni rutas (por ejemplo `https://<proyecto>.vercel.app`); guarda para que Render redepliegue. No uses `*`.
+6. **Crear el admin una sola vez.** En Render Free no hay terminal/one-off jobs. Desde PowerShell en la raíz del proyecto, coloca los valores no secretos y solicita las contraseñas de forma oculta:
+
+   ```powershell
+   $env:DB_HOST = '<host-pooled-de-neon>'
+   $env:DB_PORT = '5432'
+   $env:DB_USER = '<usuario-neon>'
+   $env:DB_NAME = '<base-neon>'
+   $env:DB_SSL = 'true'
+   $env:DB_SYNC = 'false'
+   $env:ADMIN_EMAIL = Read-Host 'Correo del admin'
+   function Set-SecretEnv([string]$Name, [string]$Prompt) {
+     $secret = Read-Host -Prompt $Prompt -AsSecureString
+     $pointer = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secret)
+     try {
+       Set-Item -Path "Env:$Name" -Value ([Runtime.InteropServices.Marshal]::PtrToStringBSTR($pointer))
+     } finally {
+       [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($pointer)
+     }
+   }
+   Set-SecretEnv DB_PASS 'Contraseña de Neon'
+   Set-SecretEnv ADMIN_PASSWORD 'Contraseña nueva del admin'
+   npm run build
+   npm run seed:admin:prod
+   'DB_HOST','DB_PORT','DB_USER','DB_NAME','DB_SSL','DB_SYNC','DB_PASS','ADMIN_EMAIL','ADMIN_PASSWORD' |
+     ForEach-Object { Remove-Item "Env:$_" -ErrorAction SilentlyContinue }
+   ```
+
+   No pongas esos valores en Git, capturas ni en el chat. El admin se crea en Neon y ya puede iniciar sesión desde Vercel.
+7. **Verificar y capturar.** Abre `/api/docs`, inicia sesión en el cliente publicado y verifica un endpoint desde el navegador. Guarda las URLs reales y las capturas en el informe final. Para Preview deployments de Vercel, permite el origen Preview exacto en `CORS_ORIGINS` solo si vas a probarlo.
+
+En local y Docker, conserva `DB_SSL=false`; usa `DB_SSL=true` únicamente para PostgreSQL administrado que requiera TLS. La ejecución `docker compose exec api npm run seed:admin:prod` sigue siendo el procedimiento para un contenedor local con Docker.
+
+**Despliegue público:** pendiente de configurar las cuentas y servicios del equipo. No hay URLs de producción que se puedan afirmar todavía. Al publicar, reemplaza esta nota con la URL del cliente y la URL de la API; Swagger debe quedar disponible en `<URL_API>/api/docs`.
+
+### Responsabilidades
+
+| Integrante | Alcance de etapa 4 |
+| --- | --- |
+| 1 | Cliente web, sesión, navegación y manejo de errores. |
+| 2 | Flujos de negocio y pantallas de órdenes, clientes y vehículos. |
+| 3 | CORS, Swagger, contenedores y reproducibilidad. |
+| 4 | CI, despliegue y documentación/evidencias finales. |
+
+El informe con espacios para capturas está en [Markdown](docs/informe-final-etapa-4.md) y [Word](docs/informe-final-etapa-4.docx). Actualiza las URLs y pega evidencias reales antes de entregar.
 
 ## Etapa 1: API base y módulo de órdenes
 
@@ -140,7 +256,7 @@ En la consulta filtrada observada, `meta` indicó `totalItems: 5`; con `limit=1`
 
 ## Configuración y ejecución (común a ambas etapas)
 
-- Node.js 20.6 o superior y npm.
+- Node.js 20.6 o superior para la API y Node.js 22.22.2 o superior para el cliente, con npm.
 - PostgreSQL 16 o 17, o Docker Desktop iniciado para usar la base de desarrollo.
 
 Ejecuta los comandos desde la carpeta que contiene `package.json`:
@@ -176,10 +292,10 @@ El script solicita la contraseña de `postgres` de forma oculta, genera una cont
 Configura `.env` con `DB_HOST=localhost`, una contraseña local en `DB_PASS` y un puerto libre en `DB_PORT`. Inicia Docker Desktop y ejecuta:
 
 ```powershell
-docker compose up -d --wait
+docker compose up -d --wait postgres
 ```
 
-Si tu PostgreSQL instalado ocupa 5432, usa por ejemplo `DB_PORT=5433` para Docker. El volumen conserva los datos al ejecutar `docker compose down`. Cambiar `DB_PASS` en el archivo no cambia la contraseña de una base ya inicializada: hay que actualizar también el usuario en PostgreSQL.
+Este modo inicia únicamente PostgreSQL para ejecutar API y cliente fuera de Docker. Si tu PostgreSQL instalado ocupa 5432, usa por ejemplo `DB_PORT=5433`. El volumen conserva los datos al ejecutar `docker compose down`. Cambiar `DB_PASS` en el archivo no cambia la contraseña de una base ya inicializada: hay que actualizar también el usuario en PostgreSQL. Para iniciar todo el proyecto con contenedores, consulta [Inicio con Docker](#inicio-con-docker).
 
 ### Iniciar la API
 
@@ -199,11 +315,16 @@ Ejecuta las migraciones antes de iniciar la API, también después de actualizar
 | DB_USER | Usuario de la base | auto_body |
 | DB_PASS | Contraseña del usuario | Configurar localmente |
 | DB_NAME | Base existente | auto_body_ops |
+| DB_SSL | TLS de PostgreSQL | false |
+| JWT_SECRET | Secreto JWT (mínimo 32 caracteres) | Generar uno localmente |
+| CORS_ORIGINS | Orígenes web permitidos separados por comas | http://localhost:5173 |
 | DB_SYNC | Sincronización automática de esquema (deshabilitada) | false |
 
 `ConfigModule` valida variables requeridas y puertos. `TypeOrmModule.forRootAsync` recibe la configuración mediante `ConfigService`; `autoLoadEntities` incorpora las entidades registradas por los módulos. La validación HTTP global (registrada en `CommonModule`) conserva `whitelist`, `transform` y `forbidNonWhitelisted` activados.
 
 `DB_SYNC` debe ser `false` (también es el valor predeterminado); la aplicación rechaza `true` en todos los entornos. El esquema se administra exclusivamente mediante migraciones versionadas. `npm run migration:run` aplica las pendientes; `npm run migration:show` muestra su estado y `npm run migration:revert` revierte la última aplicada. TypeORM no crea la base de datos.
+
+`CORS_ORIGINS` acepta una lista separada por comas de orígenes HTTP/HTTPS completos, sin rutas. En producción, agrega el origen exacto del cliente; no uses `*`.
 
 `.env` contiene credenciales locales y está excluido de Git. Comparte únicamente `.env.example`.
 
