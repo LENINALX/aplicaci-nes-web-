@@ -44,6 +44,7 @@ jobs:
             'DB_USER=postgres' \
             'DB_PASS=postgres' \
             'DB_NAME=postgres' \
+            'CORS_ORIGINS=http://localhost:5173' \
             'DB_SYNC=false' > .env.test
       - run: npm run test:e2e
 
