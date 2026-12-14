@@ -4,6 +4,16 @@ Registro de correcciones y cambios de AutoBodyOps. Las notas disponibles en el r
 
 ## Etapa 4
 
+### API, contenedores y CI (integrantes 3 y 4)
+
+- Se validó `CORS_ORIGINS` como lista de orígenes HTTP/HTTPS, y la API ahora habilita únicamente los orígenes configurados.
+- Se añadió `DB_SSL` para conexiones TLS a PostgreSQL administrado, usado por la guía de despliegue Neon.
+- Se añadieron Dockerfiles multi-stage para API y cliente (Nginx), `.dockerignore` y servicios Compose para PostgreSQL, API y web con healthchecks y orden de arranque.
+- La imagen de API aplica migraciones antes de iniciar; se agregaron comandos de producción para consultar migraciones y crear el admin.
+- Se añadió CI para pruebas/build de API y cliente, PostgreSQL de prueba para E2E y compilación de imágenes.
+- Se configuró Vercel para alojar el cliente SPA y se documentó una ruta de publicación gratuita Render + Neon + Vercel. El despliegue público y sus URLs quedan pendientes de configurar por el equipo.
+- Se creó un informe final con espacios para capturas en `docs/informe-final-etapa-4.md` y `docs/informe-final-etapa-4.docx`.
+
 ### Cliente web: base, sesión y manejo de errores (integrante 1)
 
 - Se creó el cliente `web/` con React, Vite y TypeScript, React Router y un proxy de desarrollo hacia la API.
